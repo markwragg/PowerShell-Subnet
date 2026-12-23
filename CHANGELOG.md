@@ -3,6 +3,7 @@
 ## !Deploy 2.1.0
 
 * [Feature] Added `Test-IPInSubnet`, a cmdlet that returns `$true` or `$false` depending on whether an IP address is within any of one or more subnets, e.g. `Test-IPInSubnet 10.1.2.3 10.0.0.0/8`. The address can also be a subnet in slash notation, to test whether all of it is within another subnet.
+* [Feature] Added `Split-Subnet`, a cmdlet that splits a subnet into smaller subnets of equal size, either by their mask (e.g. `Split-Subnet 10.0.0.0/16 -NewMaskBits 24`) or by how many are needed (e.g. `-Count 4`). It returns strings in slash notation, which can be piped to `Get-Subnet` or `Get-SubnetHostAddress`.
 * [Feature] `Get-SubnetHostAddress` now uses the `PrefixLength` property of a piped object as the mask if it has no `MaskBits`, so the output of `Get-NetIPAddress -AddressFamily IPv4` can be piped to it. Previously `PrefixLength` was ignored and the mask was inferred from the address class, so e.g. a `10.x.x.x` address was always treated as a /8.
 * Improved the performance of generating host addresses, and of `Get-NetworkClass`.
 
