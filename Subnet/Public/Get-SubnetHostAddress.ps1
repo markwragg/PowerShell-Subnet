@@ -18,7 +18,7 @@ function Get-SubnetHostAddress {
             The network IP address or IP address with subnet mask via slash notation.
 
         .PARAMETER MaskBits
-            The numerical representation of the subnet mask.
+            The numerical representation of the subnet mask. If -IP also includes a mask via slash notation, the two must match.
 
         .PARAMETER AsString
             Return the host addresses as strings instead of [ipaddress] objects.

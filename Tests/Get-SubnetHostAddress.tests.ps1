@@ -105,6 +105,10 @@ Describe "Get-SubnetHostAddress PS$PSVersion" {
         $Errors[1].Exception.Message | Should -BeLike "*'10.1.2.4/33' does not have a valid subnet mask*"
     }
 
+    It 'Should throw when -MaskBits conflicts with the mask in -IP' {
+        { Get-SubnetHostAddress -IP 10.0.0.0/24 -MaskBits 30 -ErrorAction Stop } | Should -Throw '*conflicts with the specified subnet mask of 30*'
+    }
+
     It 'Should accept an [ipaddress] object as -IP' {
         Get-SubnetHostAddress -IP ([ipaddress]'1.2.3.4') -MaskBits 30 -AsString | Should -Be @('1.2.3.5', '1.2.3.6')
         [ipaddress]'1.2.3.4' | Get-SubnetHostAddress -MaskBits 30 -AsString | Should -Be @('1.2.3.5', '1.2.3.6')
