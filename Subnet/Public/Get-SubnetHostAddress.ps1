@@ -59,6 +59,14 @@ function Get-SubnetHostAddress {
             Description
             -----------
             Returns the list of host addresses for the network and mask resolved by Get-Subnet.
+
+        .EXAMPLE
+            Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias Ethernet | Get-SubnetHostAddress
+
+            Description
+            -----------
+            Returns the list of host addresses for the subnet of a network interface (Windows only), using the
+            PrefixLength of the piped object as the mask.
     #>
     param (
         [parameter(Mandatory, ValueFromPipeline)]
@@ -91,8 +99,8 @@ function Get-SubnetHostAddress {
         }
 
         if ($IP -isnot [string]) {
-            # Accept the object output by Get-Subnet (or anything else exposing IPAddress/MaskBits
-            # properties) piped in directly, rather than requiring its properties be extracted manually.
+            # Accept the object output by Get-Subnet (or anything else exposing IPAddress and MaskBits
+            # or PrefixLength properties) piped in directly, rather than requiring its properties be extracted manually.
             # $IP can't be typed [string] to enable this -- PowerShell's pipeline binder would coerce the
             # whole object to a string (via its default ToString()) before this code ever ran.
             if ($null -eq $IP.IPAddress) {
@@ -101,10 +109,14 @@ function Get-SubnetHostAddress {
                 Write-Error "'$IP' is not a valid IPv4 address."
                 return
             }
-            # An object with no MaskBits leaves the mask unspecified, so it's inferred as usual.
-            if (-not $ProvidedMaskBits -and $null -ne $IP.MaskBits) {
-                $MaskBits = $IP.MaskBits
-                $ProvidedMaskBits = $true
+            # An object with neither leaves the mask unspecified, so it's inferred as usual.
+            # PrefixLength is the equivalent property of the objects output by Get-NetIPAddress.
+            if (-not $ProvidedMaskBits) {
+                $ObjectMask = if ($null -ne $IP.MaskBits) { $IP.MaskBits } else { $IP.PrefixLength }
+                if ($null -ne $ObjectMask) {
+                    $MaskBits = $ObjectMask
+                    $ProvidedMaskBits = $true
+                }
             }
             $IP = $IP.IPAddress.ToString()
         }
@@ -142,22 +154,28 @@ function Get-SubnetHostAddress {
                 }
             }
         }
-        elseif ($AsString) {
-            # Inlined rather than calling Convert-Int64toIP -- this loop can run millions of times for
-            # large subnets, and paying PowerShell's per-call function dispatch overhead on every single
-            # address measurably dominates the runtime at that scale.
-            for ($i = $Details.HostStartAddr; $i -le $Details.HostEndAddr; $i++) {
-                "$($i -shr 24 -band 255).$($i -shr 16 -band 255).$($i -shr 8 -band 255).$($i -band 255)"
-            }
-        }
         else {
-            # Returns [ipaddress] objects (via the 4-byte constructor, since the byte order of the plain
-            # int/long constructors doesn't match this loop's big-endian octet math) rather than strings.
-            # Kept as a separate loop from the -AsString one above (rather than branching inside a single
-            # loop) so the hot path isn't paying a per-iteration branch check on top of the per-call
-            # dispatch overhead already called out above.
-            for ($i = $Details.HostStartAddr; $i -le $Details.HostEndAddr; $i++) {
-                [ipaddress]::new([byte[]](($i -shr 24 -band 255), ($i -shr 16 -band 255), ($i -shr 8 -band 255), ($i -band 255)))
+            # These loops can run millions of times for large subnets, so they avoid function calls, and work
+            # out the first three octets only once for each block of (up to) 256 addresses. There's one loop
+            # per output type, rather than a check of -AsString for every address.
+            $i = $Details.HostStartAddr
+            while ($i -le $Details.HostEndAddr) {
+                $BlockEnd = [math]::Min($Details.HostEndAddr, ($i -bor 255))
+
+                if ($AsString) {
+                    $Prefix = "$($i -shr 24 -band 255).$($i -shr 16 -band 255).$($i -shr 8 -band 255)."
+                    for (; $i -le $BlockEnd; $i++) {
+                        $Prefix + ($i -band 255)
+                    }
+                }
+                else {
+                    # [ipaddress]'s integer constructor expects the first octet in the lowest byte. $i is an
+                    # [int64], so shifting the last octet into the highest byte can't overflow.
+                    $Prefix = ($i -shr 24 -band 255) -bor (($i -shr 16 -band 255) -shl 8) -bor (($i -shr 8 -band 255) -shl 16)
+                    for (; $i -le $BlockEnd; $i++) {
+                        [ipaddress]::new($Prefix -bor (($i -band 255) -shl 24))
+                    }
+                }
             }
         }
     }

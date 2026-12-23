@@ -36,12 +36,12 @@ function Get-NetworkClass {
             return
         }
 
-        switch ($IP.Split('.')[0]) {
-            { $_ -in 0..127 } { 'A' }
-            { $_ -in 128..191 } { 'B' }
-            { $_ -in 192..223 } { 'C' }
-            { $_ -in 224..239 } { 'D' }
-            { $_ -in 240..255 } { 'E' }
-        }
+        $Octet = [int]$IP.Split('.')[0]
+
+        if ($Octet -lt 128) { 'A' }
+        elseif ($Octet -lt 192) { 'B' }
+        elseif ($Octet -lt 224) { 'C' }
+        elseif ($Octet -lt 240) { 'D' }
+        else { 'E' }
     }
 }
