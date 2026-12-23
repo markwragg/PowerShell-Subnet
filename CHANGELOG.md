@@ -1,6 +1,6 @@
 # Change Log
 
-## !Deploy 2.2.0
+## [2.2.0] - 2026-12-23
 
 * [Feature] Added `Join-Subnet`, a cmdlet that joins subnets into the fewest subnets that cover exactly the same addresses, e.g. `Join-Subnet 10.0.0.0/24, 10.0.1.0/24` returns `10.0.0.0/23`. Duplicate and overlapping subnets are removed, and no extra addresses are ever included.
 
