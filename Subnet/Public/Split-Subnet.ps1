@@ -78,19 +78,27 @@ function Split-Subnet {
         }
 
         if ($PSCmdlet.ParameterSetName -eq 'Count') {
-            # A power of 2 has a single bit set, so has no bits in common with the number before it.
-            if ($Count -lt 1 -or ($Count -band ($Count - 1)) -ne 0) {
+            if ($Count -lt 1) {
                 Write-Error "'$Count' is not a valid number of subnets. Specify a power of 2, e.g. 2, 4 or 8."
                 return
             }
 
+            if ($Count -gt ([int64]1 -shl (32 - $Details.Mask))) {
+                Write-Error "'$Subnet' has too few addresses to be split into $Count subnets."
+                return
+            }
+
+            # Each extra mask bit doubles the number of subnets, so this finds the first power of 2 that is at
+            # least $Count. It can't be more than the number of addresses, as that's also a power of 2.
             $NewMask = $Details.Mask
-            for ($Remaining = $Count; $Remaining -gt 1; $Remaining = $Remaining -shr 1) {
+            $PowerOf2 = [int64]1
+            while ($PowerOf2 -lt $Count) {
+                $PowerOf2 *= 2
                 $NewMask++
             }
 
-            if ($NewMask -gt 32) {
-                Write-Error "'$Subnet' has too few addresses to be split into $Count subnets."
+            if ($PowerOf2 -ne $Count) {
+                Write-Error "'$Subnet' can't be split into $Count equal subnets. Specify a power of 2, e.g. $PowerOf2 to get at least $Count."
                 return
             }
         }

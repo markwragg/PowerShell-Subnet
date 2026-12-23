@@ -22,6 +22,7 @@ Describe "Split-Subnet PS$PSVersion" {
         @{ Subnet = '192.168.1.0/24'; Count = 1; Expected = '192.168.1.0/24' }
         @{ Subnet = '192.168.1.0/24'; Count = 2; Expected = '192.168.1.0/25', '192.168.1.128/25' }
         @{ Subnet = '10.0.0.0/8'; Count = 4; Expected = '10.0.0.0/10', '10.64.0.0/10', '10.128.0.0/10', '10.192.0.0/10' }
+        @{ Subnet = '1.2.3.4/32'; Count = 1; Expected = '1.2.3.4/32' }
         @{ Subnet = '1.2.3.4/31'; Count = 2; Expected = '1.2.3.4/32', '1.2.3.5/32' }
     ) {
         Split-Subnet -Subnet $Subnet -Count $Count | Should -Be $Expected
@@ -46,8 +47,11 @@ Describe "Split-Subnet PS$PSVersion" {
         @{ Count = 0; Message = '*Specify a power of 2*' }
         @{ Count = -2; Message = '*Specify a power of 2*' }
         @{ Count = [int64]::MinValue; Message = '*Specify a power of 2*' }
-        @{ Count = 3; Message = '*Specify a power of 2*' }
+        @{ Count = 3; Message = "*can't be split into 3 equal subnets. Specify a power of 2, e.g. 4 to get at least 3." }
+        @{ Count = 129; Message = '*e.g. 256 to get at least 129.' }
+        @{ Count = 257; Message = '*too few addresses*' }
         @{ Count = 512; Message = '*too few addresses*' }
+        @{ Count = [int64]::MaxValue; Message = '*too few addresses*' }
     ) {
         { Split-Subnet -Subnet 10.0.0.0/24 -Count $Count -ErrorAction Stop } | Should -Throw $Message
     }
