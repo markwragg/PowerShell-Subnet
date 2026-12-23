@@ -1,5 +1,9 @@
 # Change Log
 
+## !Deploy 2.2.0
+
+* [Feature] Added `Join-Subnet`, a cmdlet that joins subnets into the fewest subnets that cover exactly the same addresses, e.g. `Join-Subnet 10.0.0.0/24, 10.0.1.0/24` returns `10.0.0.0/23`. Duplicate and overlapping subnets are removed, and no extra addresses are ever included.
+
 ## [2.1.0] - 2026-12-23
 
 * [Feature] Added `Test-IPInSubnet`, a cmdlet that returns `$true` or `$false` depending on whether an IP address is within any of one or more subnets, e.g. `Test-IPInSubnet 10.1.2.3 10.0.0.0/8`. The address can also be a subnet in slash notation, to test whether all of it is within another subnet.

@@ -39,6 +39,7 @@ Install-PSResource Subnet
 | [Get-NetworkClass](https://github.com/markwragg/PowerShell-Subnet/wiki/Get-NetworkClass) | Use to determine the network class of a given IP address. |
 | [Get-Subnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Get-Subnet) | Returns subnet details for the local IP address, or a given network address and mask. |
 | [Get-SubnetHostAddress](https://github.com/markwragg/PowerShell-Subnet/wiki/Get-SubnetHostAddress) | Returns the list of usable host IP addresses, as `[ipaddress]` objects, for a given network address and mask. |
+| [Join-Subnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Join-Subnet) | Joins subnets into the fewest subnets that cover exactly the same addresses. |
 | [Split-Subnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Split-Subnet) | Splits a subnet into smaller subnets of equal size. |
 | [Test-IPInSubnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Test-IPInSubnet) | Use to determine if a given IP address, or a whole subnet, is within one or more subnets. |
 | [Test-PrivateIP](https://github.com/markwragg/PowerShell-Subnet/wiki/Test-PrivateIP) | Use to determine if a given IP address is within the IPv4 private address space ranges. |
@@ -134,6 +135,19 @@ Result:
 10.0.1.0/24
 10.0.2.0/24
 10.0.3.0/24
+```
+
+Join subnets into the fewest that cover exactly the same addresses. Duplicates and overlapping subnets are removed. No extra addresses are ever included, so the result can be more than one subnet:
+
+```powershell
+Join-Subnet 10.0.0.0/24, 10.0.1.0/24, 10.0.2.0/24
+```
+
+Result:
+
+```text
+10.0.0.0/23
+10.0.2.0/24
 ```
 
 Test whether an IP address, or a whole subnet, is within one or more subnets:
