@@ -1,6 +1,6 @@
 # Change Log
 
-## !Deploy 2.1.0
+## [2.1.0] - 2026-12-23
 
 * [Feature] Added `Test-IPInSubnet`, a cmdlet that returns `$true` or `$false` depending on whether an IP address is within any of one or more subnets, e.g. `Test-IPInSubnet 10.1.2.3 10.0.0.0/8`. The address can also be a subnet in slash notation, to test whether all of it is within another subnet.
 * [Feature] Added `Split-Subnet`, a cmdlet that splits a subnet into smaller subnets of equal size, either by their mask (e.g. `Split-Subnet 10.0.0.0/16 -NewMaskBits 24`) or by how many are needed (e.g. `-Count 4`). It returns strings in slash notation, which can be piped to `Get-Subnet` or `Get-SubnetHostAddress`.

@@ -73,6 +73,16 @@ Description
 -----------
 Returns the list of host addresses for the network and mask resolved by Get-Subnet.
 
+### EXAMPLE 6
+```
+Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias Ethernet | Get-SubnetHostAddress
+```
+
+Description
+-----------
+Returns the list of host addresses for the subnet of a network interface (Windows only), using the
+PrefixLength of the piped object as the mask.
+
 ## PARAMETERS
 
 ### -IP
