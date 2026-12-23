@@ -55,6 +55,8 @@ Returns the subnet details for two specified networks.
 
 ### -IP
 The network IP address or IP address with subnet mask via slash notation.
+If not specified, the local IP address is used.
+A null or empty value is an error.
 
 ```yaml
 Type: String
@@ -70,6 +72,7 @@ Accept wildcard characters: False
 
 ### -MaskBits
 The numerical representation of the subnet mask.
+If -IP also includes a mask via slash notation, the two must match.
 
 ```yaml
 Type: Object

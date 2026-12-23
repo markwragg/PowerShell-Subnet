@@ -92,6 +92,7 @@ Accept wildcard characters: False
 
 ### -MaskBits
 The numerical representation of the subnet mask.
+If -IP also includes a mask via slash notation, the two must match.
 
 ```yaml
 Type: Object

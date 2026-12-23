@@ -1,6 +1,6 @@
 # Change Log
 
-## !Deploy 2.0.1
+## [2.0.1] - 2026-12-23
 
 * [Fix] `Get-Subnet` no longer returns the wrong `HostAddresses` when several subnets are piped in and the list is skipped for one of them (larger than /16 without `-Force`). Previously that subnet was returned with the previous subnet's host addresses, or with the value of a global `$HostAddresses` variable if there was one. `HostAddresses` is now empty in this case.
 * [Fix] `Get-Subnet` now returns a clear error when `-IP` (or a piped value) is null, empty or whitespace, as `Get-SubnetHostAddress` already did. Previously a null or empty value returned the details of the local subnet. **If you pass an empty `-IP` to get the local subnet, omit `-IP` instead.**
