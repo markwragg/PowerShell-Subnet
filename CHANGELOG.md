@@ -6,7 +6,7 @@
 * [Fix] `Get-Subnet` now returns a clear error when `-IP` (or a piped value) is null, empty or whitespace, as `Get-SubnetHostAddress` already did. Previously a null or empty value returned the details of the local subnet. **If you pass an empty `-IP` to get the local subnet, omit `-IP` instead.**
 * [Fix] `Get-Subnet` and `Get-SubnetHostAddress` now return a clear error when `-MaskBits` conflicts with a mask in slash notation (e.g. `Get-Subnet 10.0.0.0/24 -MaskBits 30`). Previously `-MaskBits` was silently ignored. Matching values are still accepted.
 * [Fix] `Get-Subnet` without `-IP` now prefers the address of a network interface that has an IPv4 gateway, and only uses a link-local (`169.254.0.0/16`) address if there is no other. Previously it used the first active interface, which could be a virtual one (e.g. Hyper-V or WSL).
-* [Fix] The module manifest now correctly requires PowerShell 5.0 or later. It previously stated 3.0, but `Get-SubnetHostAddress` (and so `Get-Subnet`) uses syntax that needs 5.0.
+* [Fix] The module manifest now correctly requires PowerShell 5.0 or later. It previously stated 3.0, but `Get-SubnetHostAddress` uses syntax that needs 5.0 to return `[ipaddress]` objects, its default output.
 * [Fix] `Get-Subnet` now clears its progress bar when it finishes, and a typo in the progress message is corrected.
 
 ## [2.0.0] - 2026-11-17
