@@ -83,6 +83,23 @@ Describe "Get-SubnetHostAddress PS$PSVersion" {
         $Result | Should -HaveCount 254
     }
 
+    It 'Should use the PrefixLength of a piped object, such as from Get-NetIPAddress, as the mask' {
+        [pscustomobject]@{ IPAddress = '10.1.2.3'; PrefixLength = [byte]30 } | Get-SubnetHostAddress -AsString | Should -Be @('10.1.2.1', '10.1.2.2')
+    }
+
+    It 'Should prefer -MaskBits, then a MaskBits property, over PrefixLength' {
+        $Object = [pscustomobject]@{ IPAddress = '10.1.2.3'; MaskBits = 31; PrefixLength = 30 }
+        $Object | Get-SubnetHostAddress -AsString | Should -Be @('10.1.2.2', '10.1.2.3')
+        $Object | Get-SubnetHostAddress -MaskBits 32 -AsString | Should -Be '10.1.2.3'
+    }
+
+    It 'Should return consecutive addresses across a 256 address boundary' {
+        $Strings = Get-SubnetHostAddress -IP 255.255.254.0/23 -AsString
+        $Strings | Should -HaveCount 510
+        $Strings[253..257] | Should -Be @('255.255.254.254', '255.255.254.255', '255.255.255.0', '255.255.255.1', '255.255.255.2')
+        (Get-SubnetHostAddress -IP 255.255.254.0/23).IPAddressToString | Should -Be $Strings
+    }
+
     It "Should throw for -MaskBits <Label> rather than treating it as /0" -ForEach @(
         @{ Label = '$null'; MaskBits = $null }
         @{ Label = "''"; MaskBits = '' }

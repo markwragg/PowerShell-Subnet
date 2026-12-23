@@ -39,6 +39,8 @@ Install-PSResource Subnet
 | [Get-NetworkClass](https://github.com/markwragg/PowerShell-Subnet/wiki/Get-NetworkClass) | Use to determine the network class of a given IP address. |
 | [Get-Subnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Get-Subnet) | Returns subnet details for the local IP address, or a given network address and mask. |
 | [Get-SubnetHostAddress](https://github.com/markwragg/PowerShell-Subnet/wiki/Get-SubnetHostAddress) | Returns the list of usable host IP addresses, as `[ipaddress]` objects, for a given network address and mask. |
+| [Split-Subnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Split-Subnet) | Splits a subnet into smaller subnets of equal size. |
+| [Test-IPInSubnet](https://github.com/markwragg/PowerShell-Subnet/wiki/Test-IPInSubnet) | Use to determine if a given IP address, or a whole subnet, is within one or more subnets. |
 | [Test-PrivateIP](https://github.com/markwragg/PowerShell-Subnet/wiki/Test-PrivateIP) | Use to determine if a given IP address is within the IPv4 private address space ranges. |
 | [Test-PublicIP](https://github.com/markwragg/PowerShell-Subnet/wiki/Test-PublicIP) | Use to determine if a given IP address is within the IPv4 public address space. |
 
@@ -111,6 +113,39 @@ Result:
 
 ```powershell
 Get-Subnet 192.168.4.56/29 | Get-SubnetHostAddress
+```
+
+It also accepts objects with `IPAddress` and `PrefixLength` properties, such as those from `Get-NetIPAddress` (Windows only):
+
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias Ethernet | Get-SubnetHostAddress
+```
+
+Split a subnet into smaller ones, by specifying either their mask or how many you want (`-Count`, which must be a power of 2). The results can be piped to `Get-Subnet` or `Get-SubnetHostAddress`:
+
+```powershell
+Split-Subnet 10.0.0.0/22 -NewMaskBits 24
+```
+
+Result:
+
+```text
+10.0.0.0/24
+10.0.1.0/24
+10.0.2.0/24
+10.0.3.0/24
+```
+
+Test whether an IP address, or a whole subnet, is within one or more subnets:
+
+```powershell
+Test-IPInSubnet -IP 10.1.2.3 -Subnet 10.0.0.0/8, 192.168.0.0/16
+```
+
+Result:
+
+```text
+True
 ```
 
 Test whether an IP address is within the private (RFC 1918) address space, or is a loopback (`127.0.0.0/8`) address:
