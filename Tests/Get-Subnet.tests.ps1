@@ -215,6 +215,59 @@ Describe "Get-Subnet PS$PSVersion" {
         }
     }
 
+    Context 'Host addresses from elsewhere' {
+
+        It 'Should not return the host addresses of the previous pipeline item when the list is skipped' {
+            $Result = '192.168.1.0/30', '10.0.0.0/8' | Get-Subnet
+
+            $Result[0].HostAddresses | Should -Be @('192.168.1.1', '192.168.1.2')
+            $Result[1].HostAddresses | Should -BeNullOrEmpty
+            $Result[1].HostAddressCount | Should -Be 16777214
+        }
+
+        It 'Should not return the value of a global $HostAddresses variable when the list is skipped' {
+            $Previous = Get-Variable -Name HostAddresses -Scope Global -ErrorAction SilentlyContinue
+            $global:HostAddresses = 'bogus'
+            try {
+                (Get-Subnet -IP 10.0.0.0/8).HostAddresses | Should -BeNullOrEmpty
+            }
+            finally {
+                if ($Previous) { $global:HostAddresses = $Previous.Value }
+                else { Remove-Variable -Name HostAddresses -Scope Global }
+            }
+        }
+    }
+
+    Context 'Empty -IP' {
+
+        It 'Should throw for -IP <Label> rather than using the local subnet' -ForEach @(
+            @{ Label = '$null'; IP = $null }
+            @{ Label = "''"; IP = '' }
+            @{ Label = "' '"; IP = ' ' }
+        ) {
+            { Get-Subnet -IP $IP -ErrorAction Stop } | Should -Throw '*An IP address must be provided*'
+            { $IP | Get-Subnet -ErrorAction Stop } | Should -Throw '*An IP address must be provided*'
+        }
+    }
+
+    It 'Should complete the progress bar it starts' {
+        Get-Subnet -IP 10.1.2.3/30 | Out-Null
+
+        Should -Invoke Write-Progress -ModuleName Subnet -Times 1 -Exactly -ParameterFilter { $Completed }
+    }
+
+    Context 'Mask given twice' {
+
+        It 'Should throw when -MaskBits conflicts with the mask in -IP' {
+            { Get-Subnet -IP 10.0.0.0/24 -MaskBits 30 -ErrorAction Stop } | Should -Throw "*'10.0.0.0/24' conflicts with the specified subnet mask of 30*"
+            { Get-Subnet -IP 10.0.0.0/24 -MaskBits 0 -ErrorAction Stop } | Should -Throw '*conflicts with*'
+        }
+
+        It 'Should accept matching masks' {
+            (Get-Subnet -IP 10.0.0.0/24 -MaskBits 24).MaskBits | Should -Be 24
+        }
+    }
+
     Context 'Invalid -MaskBits' {
 
         # As an [int] parameter, $null, '' and ' ' were silently converted to 0, i.e. a /0 network.

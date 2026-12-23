@@ -32,6 +32,7 @@ function Resolve-Subnet {
         $IPandMask = $IP -Split '/'
         # Previously an out-of-range mask (e.g. /33) was silently discarded and replaced by the class
         # default, and anything after a second '/' was ignored.
+        $SpecifiedMask = $Mask
         $Mask = $null
         if ($IPandMask.Count -eq 2) {
             # ConvertTo-PrefixLength returns an [int]. That matters: left as a string, PowerShell's
@@ -41,6 +42,9 @@ function Resolve-Subnet {
         }
         if ($null -eq $Mask) {
             return [pscustomobject]@{ Error = "'$IP' does not have a valid subnet mask. Specify a mask between /0 and /32." }
+        }
+        if ($null -ne $SpecifiedMask -and $SpecifiedMask -ne $Mask) {
+            return [pscustomobject]@{ Error = "'$IP' conflicts with the specified subnet mask of $SpecifiedMask. Specify the mask only once, or use matching values." }
         }
         $IP = $IPandMask[0]
     }
